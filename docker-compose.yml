@@ -1,0 +1,43 @@
+version: '3'
+
+volumes :
+  prometheus_data :
+    name: prometheus_data
+    driver: local
+  grafana_data :
+    name: grafana_data
+    driver: local
+
+networks :
+  monitoring :
+      name : monitoring
+
+services:
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    restart: unless-stopped
+    volumes:
+      - 'prometheus_data:/prometheus'
+      - './config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml'
+    networks:
+      - monitoring
+    ports:
+      - "9090:9090"
+  
+  snmp-exporter:
+    image: prom/snmp-exporter
+    container_name: snmp-exporter
+    restart: unless-stopped
+    networks:
+      - monitoring  
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    volumes:
+      - 'grafana_data:/var/lib/grafana'
+    networks:
+      - monitoring  
+    ports:
+      - "3000:3000"
